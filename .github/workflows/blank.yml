@@ -34,3 +34,47 @@ jobs:
         run: |
           echo Add other actions to build,
           echo test, and deploy your project.
+ชื่อ : สร้าง APK ดีบัก
+
+บน :
+  พุช :
+    สาขา : [ "หลัก" ]
+  workflow_dispatch :
+
+งาน :
+  สร้าง :
+    runs-on : ubuntu-latest
+
+    ขั้นตอน :
+      - ชื่อ : รหัสชำระเงิน
+        ใช้ : actions/checkout@v4
+
+      - ชื่อ : ตั้งค่า JDK 17
+        ใช้ : actions/setup-java@v5
+        ด้วย :
+          java-version : ' 17 '
+          การกระจายตัว : 'เทมูริน'
+
+      - ชื่อ : ตั้งค่า Android SDK
+        ใช้ : android-actions/setup-android@v3
+
+      - ชื่อ : ตั้งค่า Gradle
+        ใช้ : gradle/actions/setup-gradle@v4
+
+      - ชื่อ : ตรวจสอบไฟล์โปรเจ็กต์ Gradle
+        วิ่ง : |
+          ls -la
+          test -f settings.gradle.kts -o -f settings.gradle
+      - ชื่อ : สร้าง APK ดีบัก
+        วิ่ง : |
+          ถ้า [ -f "./gradlew" ]; แล้ว
+            chmod +x gradlew
+            ./gradlew assembleDebug --stacktrace
+          อื่นๆ
+            gradle assembleDebug --stacktrace
+          fi
+      - ชื่อ : อัปโหลด APK
+        ใช้ : actions/upload-artifact@v4
+        ด้วย :
+          ชื่อ : app-debug-apk
+          เส้นทาง : app/build/outputs/apk/debug/app-debug.apk
